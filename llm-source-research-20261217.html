@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>perplexity 大模型训练物料来源及信源占比调研</title>
+<style>
+:root{--bg:#f4f6f8;--paper:#fff;--ink:#1c2630;--mute:#5d6b78;--line:#d9e0e6;--accent:#0b6e6e;--accent-soft:#e3f1f0;--code:#eef2f5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif}
+.layout{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;flex:0 0 260px;height:100vh;overflow:auto;padding:32px 20px 32px 28px;border-right:1px solid var(--line);font-size:14px;line-height:1.6}
+nav .t{font-weight:700;font-size:15px;margin:0 0 16px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid transparent}
+nav a.l3{padding-left:24px;font-size:13px}
+nav a.l2{margin-top:10px;color:var(--ink);font-weight:600}
+nav a:hover{color:var(--accent)}
+nav a.on{color:var(--accent);border-left-color:var(--accent)}
+main{flex:1;min-width:0;padding:40px 48px 96px}
+article{max-width:880px;margin:0 auto}
+header.top{padding:8px 0 28px;margin-bottom:12px;border-bottom:3px solid var(--accent)}
+header.top h1{margin:0 0 8px;font-size:34px;line-height:1.3;letter-spacing:.02em}
+header.top p{margin:0;color:var(--mute);font-size:15px}
+h2{font-size:26px;margin:56px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);line-height:1.4}
+h3{font-size:20px;margin:36px 0 12px;padding-left:12px;border-left:4px solid var(--accent);line-height:1.5}
+p{margin:12px 0}
+ul,ol{padding-left:1.5em;margin:12px 0}
+li{margin:6px 0}
+strong{color:#0a4f4f}
+hr{border:0;border-top:1px dashed var(--line);margin:40px 0}
+code{font:13.5px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:var(--code);padding:1px 6px;border-radius:4px;word-break:break-word}
+pre{background:#17212b;color:#e6edf3;padding:16px 20px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0;color:inherit;word-break:normal}
+blockquote{margin:18px 0;padding:12px 20px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;font-size:17px}
+blockquote p{margin:4px 0}
+.tw{overflow-x:auto;margin:18px 0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.7}
+th{background:#e9eef2;text-align:left;font-weight:700;white-space:nowrap}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{font-size:12.5px}
+.diagram{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:20px;margin:20px 0;overflow-x:auto;text-align:center}
+.diagram pre{background:none;color:inherit;padding:0;margin:0;display:inline-block}
+@media(max-width:900px){nav{display:none}main{padding:24px 18px 64px}header.top h1{font-size:26px}}
+@media print{nav{display:none}body{background:#fff}main{padding:0}.tw,.diagram{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="toc"><p class="t">perplexity 大模型训练物料来源及信源占比调研</p></nav>
+<main><article>
+<header class="top"><h1>perplexity 大模型训练物料来源及信源占比调研</h1><p></p></header>
+<h1>大模型训练物料来源与信源占比调研</h1>
+<h2>0. 调研说明&amp;核心结论</h2>
+<ul>
+<li>说明：以下调研均来自权威数据，包括但不限于：大模型厂商技术报告/博客/开源数据，知名头部企业一手发布数据</li>
+<li>训练物料的"网站域名占比"没有权威公开数据。官方技术报告只披露到数据集/大类级别。</li>
+<li>市面上的"各模型信源占比"是回答时的引用(检索)占比,来自第三方抓样,目前并没有大模型官方放出。</li>
+</ul>
+<h2>1. 训练物料分类</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>一级</th>
+<th>二级</th>
+<th>三级(典型来源)</th>
+<th>依据</th>
+<th>可信度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网上物料</td>
+<td>通用网页爬取</td>
+<td>Common Crawl 过滤后数据。GPT-3 中约 60%,来自约 6000 万个域名</td>
+<td>GPT-3 论文</td>
+<td>高</td>
+</tr>
+<tr>
+<td>网上物料</td>
+<td>高质量筛选网页</td>
+<td>WebText2,占 22%</td>
+<td>GPT-3 论文</td>
+<td>高</td>
+</tr>
+<tr>
+<td>网上物料</td>
+<td>专门站点</td>
+<td>Wikipedia、代码、数学页面</td>
+<td>GPT-3 论文;Llama 3 论文</td>
+<td>高/中</td>
+</tr>
+<tr>
+<td>非网页</td>
+<td>书籍</td>
+<td>Books1 8% + Books2 8%</td>
+<td>GPT-3 论文</td>
+<td>高</td>
+</tr>
+<tr>
+<td>合成物料</td>
+<td>模型生成</td>
+<td>拒绝采样回答、合成数据微调;数学网页转问答格式(Llama 3)</td>
+<td>Llama 3 论文</td>
+<td>中</td>
+</tr>
+<tr>
+<td>人工标注</td>
+<td>人类标注</td>
+<td>提示词收集与人工标注,用于后训练和奖励模型</td>
+<td>Llama 3 论文</td>
+<td>中</td>
+</tr>
+</tbody>
+</table></div>
+<p>说明:
+- GPT-4 起 OpenAI 不再披露数据细节,其它海外模型也不在披露细节。</p>
+<h2>2. 证明"训练物料无网站来源划分"</h2>
+<ul>
+<li>GPT-3 论文只给 5 个数据集的数量和训练采样权重(60% 是"训练混合中的采样权重",Common Crawl 410B/60%,WebText2 19B/22%,Books1 12B/8%,Books2 55B/8%,Wikipedia 3B/3%),没有按域名拆分。</li>
+<li>Common Crawl 覆盖约 6000 万个域名,没有单一域名的权重。</li>
+<li>结论:"头部域名占训练数据多少"没有公开权威来源。</li>
+</ul>
+<h2>3. 回答时信源(引用)占比(第三方抓样)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>来源/时间</th>
+<th>样本与条件</th>
+<th>主要发现</th>
+<th>可信等级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profound,2025-06</td>
+<td>ChatGPT 引用</td>
+<td>Wikipedia 占 7.8%,居首</td>
+<td>中</td>
+</tr>
+<tr>
+<td>Semrush,2025-11</td>
+<td>23 万提示词,13 周,ChatGPT/AI Mode/Perplexity</td>
+<td>Reddit、LinkedIn 进三者前五;ChatGPT 对 Reddit 引用从约 60% 降到约 10%,Wikipedia 从约 55% 降到 20% 以下</td>
+<td>中(厂商研究,波动大)</td>
+</tr>
+<tr>
+<td>Peec AI,2026-03</td>
+<td>3000 万条引用,5 平台</td>
+<td>Perplexity 前五:Reddit、YouTube、LinkedIn、Wikipedia、G2;ChatGPT 前五:Wikipedia、Reddit、Forbes、Techradar、LinkedIn</td>
+<td>中</td>
+</tr>
+<tr>
+<td>Veuno,2026-09至12</td>
+<td>18.8 万条引用</td>
+<td>AI Overviews 在 39% 提示词中引用 YouTube,Reddit 19%;ChatGPT、Claude、Copilot、Perplexity 偏向公司官网和媒体</td>
+<td>中(仅"公司推荐"类提示词)</td>
+</tr>
+<tr>
+<td>Rankspot</td>
+<td>31.2 万条回答,近 100 天</td>
+<td>YouTube 9.0%,Reddit 7.6%;AI Overviews 对 YouTube 21.8%,ChatGPT 1.7%</td>
+<td>中低</td>
+</tr>
+<tr>
+<td>Genevate 引 Similarweb</td>
+<td>ChatGPT 美国区</td>
+<td>Wikipedia 13.15%,Reddit 11.97%,openai.com 6.21%</td>
+<td>中</td>
+</tr>
+<tr>
+<td>LLM Pulse</td>
+<td>全平台聚合</td>
+<td>YouTube 8.41%,nih.gov 6.87%,Facebook 6.06%,Reddit 5.97%</td>
+<td>中低</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意:
+- 口径不同("占提示词比例"与"占全部引用比例"),数值不可互相拼接。
+- 2026 年 8 月前后 ChatGPT 几乎停止引用 Reddit,AI Overviews、Perplexity、Gemini 未跟进,旧数据不宜沿用。
+- Google AI Mode 与 Gemini 的专项数据较零散。</p>
+<h2>附录:信源链接</h2>
+<h3>A. 一手来源(官方论文/技术报告)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>文档</th>
+<th>链接</th>
+<th>本文引用的内容</th>
+<th>核对状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>GPT-3: Language Models are Few-Shot Learners (Brown et al., 2020)</td>
+<td>https://arxiv.org/abs/2005.14165 (PDF: https://arxiv.org/pdf/2005.14165)</td>
+<td>Table 2.2:Common Crawl 410B/60%、WebText2 19B/22%、Books1 12B/8%、Books2 55B/8%、Wikipedia 3B/3%;"weight in training mix"为采样权重;Common Crawl 处理见 Appendix A</td>
+<td>已核对原文</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>The Llama 3 Herd of Models (Meta, 2024)</td>
+<td>https://arxiv.org/abs/2407.21783 (PDF: https://arxiv.org/pdf/2407.21783)</td>
+<td>第 3 章:自建 HTML 解析器;数学/代码网页专门抽取;最终数据配比约 50% 通用知识、25% 数学与推理、17% 代码、8% 多语言</td>
+<td>已核对原文</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>GPT-4 Technical Report (OpenAI, 2023)</td>
+<td>https://arxiv.org/abs/2303.08774</td>
+<td>用于证明 GPT-4 起不披露数据细节</td>
+<td>仅提供链接,未相关数据</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>DeepSeek-V3 Technical Report</td>
+<td>https://arxiv.org/abs/2412.19437</td>
+<td>预训练语料的大类描述</td>
+<td>仅提供链接,未相关数据</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Gemini: A Family of Highly Capable Multimodal Models (Google, 2023)</td>
+<td>https://arxiv.org/abs/2312.11805</td>
+<td>预训练数据的大类描述</td>
+<td>仅提供链接,未相关数据</td>
+</tr>
+</tbody>
+</table></div>
+<h3>B. 二手来源(训练数据部分,仅作辅助)</h3>
+<ul>
+<li>GPT-3 - Wikipedia: https://en.wikipedia.org/wiki/GPT-3</li>
+<li>GPT-3 训练语料解读: https://www.amarjay.com/posts/training-datasets-of-gpt3/</li>
+<li>Llama 3 论文解读(后训练): https://www.linkedin.com/pulse/llama-3-herd-models-part-2-post-training-stage-dhananjay-chaudhari-ljnyf</li>
+<li>Llama 3.1 论文要点: https://www.linkedin.com/pulse/insights-from-llama-31-paper-muhammad-ehsan-rdoef</li>
+</ul>
+<h3>C. 第三方引用占比研究</h3>
+<ul>
+<li>Profound(2025-06): https://www.tryprofound.com/blog/ai-platform-citation-patterns</li>
+<li>Semrush(2025-11): https://www.semrush.com/blog/most-cited-domains-ai/</li>
+<li>Peec AI(2026-03): https://peec.ai/blog/top-domains-cited-by-ai-search-analysis-based-on-30m-sources</li>
+<li>36,268 条引用研究(2026-05): https://solcrys.com/wikipedia-techradar-reddit-dominate-ai-citations/</li>
+<li>Veuno(2026-12): https://www.cincinnati.com/press-release/story/159163/veuno-study-finds-each-ai-engine-draws-on-different-sources-to-recommend-companies/</li>
+<li>Genevate(2026-11): https://www.genevate.co/most-cited-websites-in-ai-search/</li>
+<li>LLM Pulse: https://llmpulse.ai/data-studies/top-cited-domains</li>
+<li>Rankspot: https://www.rankspot.ai/most-cited-sources</li>
+<li>Moz(2026-12): https://moz.com/blog/study-opportunity-ai-citations</li>
+</ul>
+</article></main>
+</div>
+<script>
+(function(){
+  var toc=document.getElementById('toc'),hs=document.querySelectorAll('article h2,article h3'),links=[];
+  hs.forEach(function(h,i){h.id='s'+i;var a=document.createElement('a');a.href='#s'+i;a.textContent=h.textContent;a.className=h.tagName==='H2'?'l2':'l3';toc.appendChild(a);links.push(a)});
+  if(!window.IntersectionObserver){return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.remove('on')});links[[].indexOf.call(hs,e.target)].classList.add('on')}})},{rootMargin:'0px 0px -75% 0px'});
+  hs.forEach(function(h){io.observe(h)});
+})();
+</script>
+
+</body>
+</html>
